@@ -69,7 +69,7 @@ final class GWS_Message
 	public function replyText($command, string $data = '')
 	{
 		$payload = $this->isSync() > 0 ? "$command:MID:$this->mid:$data" : "$command:$data";
-		Logger::logWebsocket(sprintf('%s << %s', $this->user() ? $this->user()->renderUserName() : '???', $payload));
+		Logger::logWebsocket(sprintf('%s << TEXT (%d bytes)', $this->user() ? $this->user()->renderUserName() : '???', strlen($payload)));
 		return $this->from->send($payload);
 	}
 
@@ -109,7 +109,6 @@ final class GWS_Message
 		$payload = $this->write16($command);
 		$payload .= $this->mid > 0 ? $this->write24($this->mid) : '';
 		$payload .= $data;
-		GWS_Message::hexdump($payload);
 		return $this->from->sendBinary($payload);
 	}
 

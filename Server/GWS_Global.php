@@ -50,7 +50,7 @@ final class GWS_Global
 	{
 		if ($conn = @self::$CONNECTIONS[$user->getID()])
 		{
-			Logger::logWebsocket(sprintf('%s << %s', $user->renderUserName(), $payload));
+			Logger::logWebsocket(sprintf('%s << TEXT (%d bytes)', $user->renderUserName(), strlen($payload)));
 			$conn->send($payload);
 			return true;
 		}
@@ -113,7 +113,7 @@ final class GWS_Global
 
 	public static function broadcast($payload)
 	{
-		Logger::logWebsocket(sprintf('!BROADCAST! << %s', $payload));
+		Logger::logWebsocket(sprintf('!BROADCAST! << TEXT (%d bytes)', strlen($payload)));
 		foreach (self::$USERS as $user)
 		{
 			self::send($user, $payload);
@@ -124,7 +124,6 @@ final class GWS_Global
 	public static function broadcastBinary($payload)
 	{
 		Logger::logWebsocket(sprintf('Broadcast to %d users.', count(self::$USERS)));
-		GWS_Message::hexdump($payload);
 		foreach (self::$USERS as $user)
 		{
 			self::sendBinary($user, $payload);
@@ -140,7 +139,6 @@ final class GWS_Global
 		if ($conn = @self::$CONNECTIONS[$user->getID()])
 		{
 			Logger::logWebsocket(sprintf('%s << BIN', $user->renderUserName()));
-			GWS_Message::hexdump($payload);
 			$conn->sendBinary($payload);
 			return true;
 		}
